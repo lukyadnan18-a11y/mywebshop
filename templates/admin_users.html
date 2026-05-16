@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set title = "Kelola User - LYWBU Computer" %}
+
+{% block content %}
+<section class="container admin-section">
+  <div class="admin-heading">
+    <div>
+      <span class="badge">AKSES ADMIN</span>
+      <h1>Kelola User</h1>
+      <p>Admin bisa mengubah data login user dan reset kata sandi user.</p>
+    </div>
+    <a class="btn light" href="{{ url_for('admin_dashboard') }}">Kembali Dashboard</a>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Nama</th>
+          <th>Email</th>
+          <th>WhatsApp</th>
+          <th>Tanggal Daftar</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>#{{ user.get('id', '-') }}</td>
+            <td>{{ user.get('username', '-') }}</td>
+            <td>{{ user.get('name', '-') }}</td>
+            <td>{{ user.get('email', '-') }}</td>
+            <td>{{ user.get('phone', '-') }}</td>
+            <td>{{ user.get('created_at', '-') }}</td>
+            <td>
+              <a class="btn small dark" href="{{ url_for('admin_user_edit', user_id=user.get('id')) }}">Reset/Edit</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">Belum ada user.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

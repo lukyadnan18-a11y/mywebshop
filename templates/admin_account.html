@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set title = "Ubah Login Admin - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section narrow">
+  <div class="admin-heading">
+    <div>
+      <span class="badge">AKSES ADMIN</span>
+      <h1>Ubah Login Admin</h1>
+      <p>Ganti username dan password admin langsung dari dashboard web.</p>
+    </div>
+  </div>
+
+  <form method="POST" class="form-card">
+    <label>Username Admin Baru</label>
+    <input type="text" name="username" required value="{{ admin.username }}" placeholder="Username admin">
+
+    <label>Password Lama Admin</label>
+    <input type="password" name="current_password" required placeholder="Masukkan password lama untuk konfirmasi">
+
+    <label>Password Baru <span class="muted">(opsional)</span></label>
+    <input type="password" name="new_password" minlength="6" placeholder="Kosongkan kalau tidak ingin ganti password">
+
+    <label>Konfirmasi Password Baru</label>
+    <input type="password" name="confirm_password" minlength="6" placeholder="Ulangi password baru">
+
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Simpan Login Admin</button>
+      <a class="btn light" href="{{ url_for('admin_dashboard') }}">Kembali ke Dashboard</a>
+    </div>
+
+    <small class="muted">
+      Setelah disimpan, akun admin lama seperti <strong>admin/admin123</strong> akan dihapus otomatis jika masih ada.
+    </small>
+  </form>
+</section>
+
+{% endblock %}

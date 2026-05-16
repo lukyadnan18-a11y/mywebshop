@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% set title = "Form Produk - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section narrow">
+  <div class="admin-heading">
+    <div>
+      <h1>{{ "Edit Produk" if product else "Tambah Produk" }}</h1>
+      <p>Isi data produk dengan benar.</p>
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="form-card">
+    <input type="hidden" name="old_image" value="{{ product.image if product else '' }}">
+
+    <label>Nama Produk</label>
+    <input
+      type="text"
+      name="name"
+      required
+      value="{{ product.name if product else '' }}"
+      placeholder="Contoh: PC Office Intel Core i5"
+    >
+
+    <label>Kategori</label>
+    <select name="category" required>
+      {% set current_category = product.category if product else '' %}
+
+      <option value="">Pilih kategori</option>
+
+      {% for category in ["PC", "Mouse", "Keyboard", "Aksesoris"] %}
+        <option value="{{ category }}" {% if current_category == category %}selected{% endif %}>
+          {{ category }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label>Harga</label>
+    <input
+      type="number"
+      name="price"
+      required
+      min="0"
+      value="{{ product.price if product else '' }}"
+      placeholder="Contoh: 4599000"
+    >
+
+    <label>Stok</label>
+    <input
+      type="number"
+      name="stock"
+      required
+      min="0"
+      value="{{ product.stock if product else '' }}"
+      placeholder="Contoh: 10"
+    >
+
+    <label>Deskripsi</label>
+    <textarea name="description" placeholder="Deskripsi produk">{{ product.description if product else '' }}</textarea>
+
+
+    <label>Link Shopee Produk</label>
+    <input
+      type="url"
+      name="shopee_link"
+      value="{{ product.shopee_link if product and product.shopee_link else '' }}"
+      placeholder="https://shopee.co.id/..."
+    >
+
+    <label>Upload Gambar Produk</label>
+    <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp">
+
+    <label>Tambah Foto Produk Lainnya</label>
+    <input type="file" name="extra_image_files" accept=".png,.jpg,.jpeg,.webp" multiple>
+    <small class="muted">Bisa pilih lebih dari satu foto untuk gallery produk.</small>
+
+    <label>Atau Link Foto Produk Lainnya</label>
+    <textarea name="extra_image_urls" placeholder="Satu link gambar per baris"></textarea>
+
+    {% if product %}
+      <label>Foto Produk Tambahan Saat Ini</label>
+      <div class="extra-image-list">
+        {% for extra_image in get_product_extra_images(product.id) %}
+          <label class="extra-image-item">
+            {% if extra_image.image.startswith("http") %}
+              <img src="{{ extra_image.image }}" alt="Foto tambahan produk">
+            {% else %}
+              <img src="{{ url_for('static', filename=extra_image.image) }}" alt="Foto tambahan produk">
+            {% endif %}
+            <span>
+              <input type="checkbox" name="delete_extra_image_ids" value="{{ extra_image.id }}">
+              Hapus foto ini
+            </span>
+          </label>
+        {% else %}
+          <p class="muted">Belum ada foto tambahan.</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+
+    <label>Atau Link Gambar</label>
+    <input
+      type="url"
+      name="image_url"
+      value="{{ product.image if product and product.image and product.image.startswith('http') else '' }}"
+      placeholder="https://..."
+    >
+
+    <label class="checkbox-label">
+      <input type="checkbox" name="is_active" {% if not product or product.is_active %}checked{% endif %}>
+      Produk aktif tampil di toko
+    </label>
+
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Simpan</button>
+      <a class="btn light" href="{{ url_for('admin_products') }}">Batal</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

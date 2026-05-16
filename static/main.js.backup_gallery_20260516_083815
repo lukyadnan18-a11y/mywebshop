@@ -1,0 +1,147 @@
+let cart = [];
+
+function formatRupiah(value) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(value);
+}
+
+function toggleNav() {
+  const nav = document.getElementById("mainNav");
+  if (!nav) return;
+
+  nav.classList.toggle("show");
+}
+
+function addToCart(id, name, price, stock, cardElement) {
+  const existing = cart.find(item => item.id === id);
+
+  if (existing) {
+    if (existing.qty >= stock) {
+      alert("Jumlah melebihi stok tersedia.");
+      return;
+    }
+    existing.qty += 1;
+  } else {
+    cart.push({ id, name, price, stock, qty: 1 });
+  }
+
+  if (cardElement) {
+    cardElement.classList.add("selected");
+    setTimeout(() => {
+      cardElement.classList.remove("selected");
+    }, 400);
+  }
+
+  renderCart();
+}
+
+function increaseCart(id) {
+  const item = cart.find(product => product.id === id);
+
+  if (!item) return;
+
+  if (item.qty >= item.stock) {
+    alert("Jumlah melebihi stok tersedia.");
+    return;
+  }
+
+  item.qty += 1;
+
+  renderCart();
+}
+
+function decreaseCart(id) {
+  const item = cart.find(product => product.id === id);
+
+  if (!item) return;
+
+  item.qty -= 1;
+
+  if (item.qty <= 0) {
+    cart = cart.filter(product => product.id !== id);
+  }
+
+  renderCart();
+}
+
+function removeCart(id) {
+  cart = cart.filter(product => product.id !== id);
+
+  renderCart();
+}
+
+function renderCart() {
+  const cartItems = document.getElementById("cartItems");
+  const cartTotal = document.getElementById("cartTotal");
+
+  if (!cartItems || !cartTotal) return;
+
+  if (cart.length === 0) {
+    cartItems.innerHTML = '<p class="muted">Belum ada produk dipilih.</p>';
+    cartTotal.textContent = "Rp0";
+    return;
+  }
+
+  let total = 0;
+
+  cartItems.innerHTML = cart.map(item => {
+    const subtotal = item.price * item.qty;
+    total += subtotal;
+
+    return `
+      <div class="cart-row">
+        <div class="cart-row-top">
+          <strong>${escapeHtml(item.name)}</strong>
+          <span>${formatRupiah(subtotal)}</span>
+        </div>
+
+        <div class="cart-row-controls">
+          <button type="button" onclick="decreaseCart(${item.id})">−</button>
+          <span>${item.qty}</span>
+          <button type="button" onclick="increaseCart(${item.id})">+</button>
+          <button type="button" class="remove-cart" onclick="removeCart(${item.id})">hapus</button>
+        </div>
+
+        <input type="hidden" name="product_id" value="${item.id}">
+        <input type="hidden" name="qty" value="${item.qty}">
+      </div>
+    `;
+  }).join("");
+
+  cartTotal.textContent = formatRupiah(total);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+const checkoutForm = document.getElementById("checkoutForm");
+
+if (checkoutForm) {
+  checkoutForm.addEventListener("submit", function(event) {
+    if (cart.length === 0) {
+      event.preventDefault();
+      alert("Pilih minimal satu produk dulu.");
+    }
+  });
+}
+
+document.querySelectorAll(".add-cart-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    const id = Number(button.dataset.id);
+    const name = button.dataset.name;
+    const price = Number(button.dataset.price);
+    const stock = Number(button.dataset.stock);
+    const card = button.closest(".product-card");
+
+    addToCart(id, name, price, stock, card);
+  });
+});

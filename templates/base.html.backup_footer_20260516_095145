@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or "LYWBU Computer" }}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      {% set logo_path = site_settings.site_logo if site_settings else 'logo-lywbu.png' %}
+      <a href="{{ url_for('index') }}" class="brand" aria-label="LYWBU Computer">
+        {% if logo_path.startswith('http') %}
+          <img src="{{ logo_path }}" alt="LYWBU Computer">
+        {% else %}
+          <img src="{{ url_for('static', filename=logo_path) }}" alt="LYWBU Computer">
+        {% endif %}
+      </a>
+
+      <button class="nav-toggle" type="button" onclick="toggleNav()">☰</button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="{{ url_for('index') }}">Toko</a>
+
+        {% if session.get("admin_id") %}
+          <a href="{{ url_for('admin_dashboard') }}">Dashboard Admin</a>
+          <a href="{{ url_for('admin_products') }}">Kelola Produk</a>
+          <a class="nav-danger" href="{{ url_for('admin_logout') }}">Logout</a>
+        {% elif session.get("user_id") %}
+          <a href="{{ url_for('profile') }}" class="user-profile-nav" title="Lihat Profil & Riwayat">
+            {% if current_user and current_user.profile_image %}
+              <img class="nav-avatar" src="{{ url_for('static', filename=current_user.profile_image) }}" alt="Foto profil">
+            {% else %}
+              <span class="nav-avatar nav-avatar-initial">{{ (session.get('user_name') or 'U')[0]|upper }}</span>
+            {% endif %}
+            <span>Profil & Riwayat</span>
+          </a>
+          <a class="nav-danger" href="{{ url_for('user_logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('user_login') }}" class="btn btn-login">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-register">Daftar</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-wrap">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 LYWBU Computer. Toko PC, mouse, keyboard, dan aksesoris.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

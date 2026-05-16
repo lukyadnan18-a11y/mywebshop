@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set title = "Daftar User - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="auth-section">
+  <form method="POST" class="auth-card wide">
+    <span class="badge">AKSES USER</span>
+    <h1>Daftar Akun User</h1>
+    <p>Buat akun agar data pembeli dan riwayat pesanan tersimpan.</p>
+
+    <label>Nama Lengkap</label>
+    <input type="text" name="name" required placeholder="Nama lengkap" value="{{ request.form.get('name', '') }}">
+
+    <label>Nomor Telepon / WhatsApp</label>
+    <input type="text" name="phone" required placeholder="08xxxxxxxxxx" value="{{ request.form.get('phone', '') }}">
+
+    <label>Alamat</label>
+    <textarea name="address" required placeholder="Alamat lengkap">{{ request.form.get('address', '') }}</textarea>
+
+    <label>Email</label>
+    <input type="email" name="email" required placeholder="email@example.com" value="{{ request.form.get('email', '') }}">
+
+    <label>Password</label>
+    <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter">
+
+    <label>Konfirmasi Password</label>
+    <input type="password" name="confirm_password" required minlength="6" placeholder="Ulangi password">
+
+    <button class="btn primary full" type="submit">Daftar Sekarang</button>
+
+    <small>
+      Sudah punya akun? <a class="text-link" href="{{ url_for('user_login') }}">Login user di sini</a>.
+    </small>
+  </form>
+</section>
+
+{% endblock %}

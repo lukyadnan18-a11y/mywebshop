@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or "LYWBU Computer" }}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      {% set logo_path = site_settings.site_logo if site_settings else 'logo-lywbu.png' %}
+      <a href="{{ url_for('index') }}" class="brand" aria-label="LYWBU Computer">
+        {% if logo_path.startswith('http') %}
+          <img src="{{ logo_path }}" alt="LYWBU Computer">
+        {% else %}
+          <img src="{{ url_for('static', filename=logo_path) }}" alt="LYWBU Computer">
+        {% endif %}
+      </a>
+
+      <button class="nav-toggle" type="button" onclick="toggleNav()">☰</button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="{{ url_for('index') }}">Toko</a>
+
+        {% if session.get("admin_id") %}
+          <a href="{{ url_for('admin_dashboard') }}">Dashboard Admin</a>
+          <a href="{{ url_for('admin_products') }}">Kelola Produk</a>
+          <a class="nav-danger" href="{{ url_for('admin_logout') }}">Logout</a>
+        {% elif session.get("user_id") %}
+          <a href="{{ url_for('profile') }}" class="user-profile-nav" title="Lihat Profil & Riwayat">
+            {% if current_user and current_user.profile_image %}
+              <img class="nav-avatar" src="{{ url_for('static', filename=current_user.profile_image) }}" alt="Foto profil">
+            {% else %}
+              <span class="nav-avatar nav-avatar-initial">{{ (session.get('user_name') or 'U')[0]|upper }}</span>
+            {% endif %}
+            <span>Profil & Riwayat</span>
+          </a>
+          <a class="nav-danger" href="{{ url_for('user_logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('user_login') }}" class="btn btn-login">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-register">Daftar</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-wrap">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer new-contact-footer">
+    <section class="footer-cta">
+      <div class="container footer-cta-inner">
+        <div class="footer-cta-small">
+          BUTUH<br>KONSULTASI? <span>→</span>
+        </div>
+
+        <div class="footer-cta-title">
+          <h2>Contact us</h2>
+          <div class="footer-title-line"></div>
+        </div>
+
+        <a
+          class="footer-cta-button"
+          href="https://wa.me/6281234567890?text=Halo%20LYWBU%20Computer,%20saya%20ingin%20konsultasi%20rakit%20PC"
+          target="_blank"
+          rel="noopener"
+          aria-label="Konsultasi WhatsApp">
+          →
+        </a>
+      </div>
+    </section>
+
+    <section class="footer-main">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <h3>LYWBU<br>Computer<span>®</span></h3>
+          <p>Toko PC, mouse, keyboard, dan aksesoris komputer.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>KONTAK TOKO</h4>
+          <a href="mailto:lywbucomputer@gmail.com">lywbucomputer@gmail.com</a>
+          <a href="https://wa.me/6281234567890" target="_blank" rel="noopener">+6281234567890</a>
+          <p>Indonesia</p>
+          <a class="footer-map" href="https://wa.me/6281234567890" target="_blank" rel="noopener">KONSULTASI WA ↗</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>BELANJA ONLINE</h4>
+          <a href="https://shopee.co.id/" target="_blank" rel="noopener">Shopee LYWBU Computer</a>
+          <p>Pesan produk, cek stok, dan konsultasi kebutuhan rakit PC.</p>
+          <a class="footer-map" href="https://shopee.co.id/" target="_blank" rel="noopener">BUKA SHOPEE ↗</a>
+        </div>
+
+        <div class="footer-col footer-social">
+          <h4>MAU JADI LEBIH GAMPANG<br>RAKIT PC?</h4>
+          <a class="footer-newsletter" href="https://wa.me/6281234567890?text=Halo%20LYWBU%20Computer,%20saya%20ingin%20dibantu%20pilih%20komponen%20PC" target="_blank" rel="noopener">
+            CHAT KONSULTASI SEKARANG →
+          </a>
+
+          <h4 class="follow-title">FOLLOW US</h4>
+          <div class="footer-social-links">
+            <a class="footer-icon-link" href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.5" cy="6.5" r="1.2"></circle>
+              </svg>
+              <span>Instagram</span>
+            </a>
+
+            <a class="footer-icon-link" href="https://wa.me/6283836883640" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 11.8A8.5 8.5 0 0 1 8 19.3L4 20.4l1.1-3.9A8.5 8.5 0 1 1 20.5 11.8Z"></path>
+                <path d="M8.5 8.7c.2-.5.4-.6.7-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.3.1.5-.1.7l-.4.5c.7 1.2 1.6 2.1 2.9 2.8l.5-.5c.2-.2.5-.2.8-.1l1.5.7c.3.1.4.3.4.6v.4c0 .4-.2.7-.6.9-.5.2-1.1.3-1.7.2-2.9-.4-5.7-3.2-6.2-6.1-.1-.6 0-1.1.2-1.5Z"></path>
+              </svg>
+              <span>WhatsApp</span>
+            </a>
+
+            <a class="footer-icon-link" href="https://shopee.co.id/" target="_blank" rel="noopener" aria-label="Shopee">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.5 8.5h11l-.8 11h-9.4l-.8-11Z"></path>
+                <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"></path>
+                <text x="12" y="16" text-anchor="middle" font-size="7" font-weight="900">S</text>
+              </svg>
+              <span>Shopee</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </footer>
+
+  <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

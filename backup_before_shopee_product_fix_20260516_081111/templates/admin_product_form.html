@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% set title = "Form Produk - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section narrow">
+  <div class="admin-heading">
+    <div>
+      <h1>{{ "Edit Produk" if product else "Tambah Produk" }}</h1>
+      <p>Isi data produk dengan benar.</p>
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="form-card">
+    <input type="hidden" name="old_image" value="{{ product.image if product else '' }}">
+
+    <label>Nama Produk</label>
+    <input
+      type="text"
+      name="name"
+      required
+      value="{{ product.name if product else '' }}"
+      placeholder="Contoh: PC Office Intel Core i5"
+    >
+
+    <label>Kategori</label>
+    <select name="category" required>
+      {% set current_category = product.category if product else '' %}
+
+      <option value="">Pilih kategori</option>
+
+      {% for category in ["PC", "Mouse", "Keyboard", "Aksesoris"] %}
+        <option value="{{ category }}" {% if current_category == category %}selected{% endif %}>
+          {{ category }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label>Harga</label>
+    <input
+      type="number"
+      name="price"
+      required
+      min="0"
+      value="{{ product.price if product else '' }}"
+      placeholder="Contoh: 4599000"
+    >
+
+    <label>Stok</label>
+    <input
+      type="number"
+      name="stock"
+      required
+      min="0"
+      value="{{ product.stock if product else '' }}"
+      placeholder="Contoh: 10"
+    >
+
+    <label>Deskripsi</label>
+    <textarea name="description" placeholder="Deskripsi produk">{{ product.description if product else '' }}</textarea>
+
+    <label>Upload Gambar Produk</label>
+    <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp">
+
+    <label>Atau Link Gambar</label>
+    <input
+      type="url"
+      name="image_url"
+      value="{{ product.image if product and product.image and product.image.startswith('http') else '' }}"
+      placeholder="https://..."
+    >
+
+    <label class="checkbox-label">
+      <input type="checkbox" name="is_active" {% if not product or product.is_active %}checked{% endif %}>
+      Produk aktif tampil di toko
+    </label>
+
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Simpan</button>
+      <a class="btn light" href="{{ url_for('admin_products') }}">Batal</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

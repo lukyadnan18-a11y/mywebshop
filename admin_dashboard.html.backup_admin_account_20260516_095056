@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% set title = "Dashboard Admin - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section">
+  <div class="admin-heading">
+    <div>
+      <span class="badge">AKSES ADMIN</span>
+      <h1>Dashboard Admin</h1>
+      <p>Ringkasan toko LYWBU Computer.</p>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn dark" href="{{ url_for('admin_products') }}">Kelola Produk</a>
+      <a class="btn primary" href="{{ url_for('admin_product_add') }}">+ Tambah Produk</a>
+    <a class="btn dark" href="{{ url_for('admin_users') }}">Kelola User</a>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total Produk</span>
+      <strong>{{ total_products }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Stok</span>
+      <strong>{{ total_stock }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Pesanan</span>
+      <strong>{{ total_orders }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Penjualan</span>
+      <strong>{{ total_sales|rupiah }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Pesanan Hari Ini</span>
+      <strong>{{ today_orders }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Penghasilan Hari Ini</span>
+      <strong>{{ today_sales|rupiah }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Pesanan Bulan Ini</span>
+      <strong>{{ monthly_orders }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Penjualan Bulan Ini</span>
+      <strong>{{ monthly_sales|rupiah }}</strong>
+    </div>
+  </div>
+
+  <div class="admin-card site-settings-card">
+    <h2>Kelola Header Website</h2>
+    <p class="muted">Ubah foto header, teks header, logo, dan link Shopee. Semua field teks boleh dikosongkan.</p>
+
+    <form method="POST" action="{{ url_for('admin_site_settings_update') }}" enctype="multipart/form-data" class="site-settings-form">
+      <div class="site-settings-grid">
+        <div>
+          <label>Logo Website</label>
+          <input type="file" name="site_logo_file" accept=".png,.jpg,.jpeg,.webp">
+          <p class="muted small-note">Kosongkan jika logo tidak ingin diganti.</p>
+
+          {% if site_settings.site_logo %}
+            <div class="setting-preview-box">
+              {% if site_settings.site_logo.startswith('http') %}
+                <img class="setting-logo-preview" src="{{ site_settings.site_logo }}" alt="Logo saat ini">
+              {% else %}
+                <img class="setting-logo-preview" src="{{ url_for('static', filename=site_settings.site_logo) }}" alt="Logo saat ini">
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <label>Foto Header</label>
+          <input type="file" name="hero_image_file" accept=".png,.jpg,.jpeg,.webp">
+          <p class="muted small-note">Kosongkan jika foto header tidak ingin diganti.</p>
+
+          {% if site_settings.hero_image %}
+            <div class="setting-preview-box">
+              {% if site_settings.hero_image.startswith('http') %}
+                <img class="setting-hero-preview" src="{{ site_settings.hero_image }}" alt="Header saat ini">
+              {% else %}
+                <img class="setting-hero-preview" src="{{ url_for('static', filename=site_settings.hero_image) }}" alt="Header saat ini">
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <label>Judul Header</label>
+      <input type="text" name="hero_title" value="{{ site_settings.hero_title }}" placeholder="Boleh dikosongkan">
+
+      <label>Deskripsi Header</label>
+      <textarea name="hero_subtitle" placeholder="Boleh dikosongkan">{{ site_settings.hero_subtitle }}</textarea>
+
+      <div class="site-settings-grid">
+        <div>
+          <label>Teks Tombol Shopee</label>
+          <input type="text" name="hero_button_text" value="{{ site_settings.hero_button_text }}" placeholder="Kosongkan agar tombol Shopee hilang">
+        </div>
+        <div>
+          <label>Link Shopee</label>
+          <input type="url" name="shopee_url" value="{{ site_settings.shopee_url }}" placeholder="https://shopee.co.id/nama-toko atau kosongkan">
+        </div>
+      </div>
+
+      <label>Judul Box Kanan Header</label>
+      <input type="text" name="hero_card_title" value="{{ site_settings.hero_card_title }}" placeholder="Kosongkan agar kotak kanan header hilang">
+
+      <div class="site-settings-grid three">
+        <div>
+          <label>Teks Poin 1</label>
+          <input type="text" name="hero_card_item_1" value="{{ site_settings.hero_card_item_1 }}" placeholder="Boleh dikosongkan">
+        </div>
+        <div>
+          <label>Teks Poin 2</label>
+          <input type="text" name="hero_card_item_2" value="{{ site_settings.hero_card_item_2 }}" placeholder="Boleh dikosongkan">
+        </div>
+        <div>
+          <label>Teks Poin 3</label>
+          <input type="text" name="hero_card_item_3" value="{{ site_settings.hero_card_item_3 }}" placeholder="Boleh dikosongkan">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn primary" type="submit">Simpan Header</button>
+        <a class="btn light" href="{{ url_for('index') }}" target="_blank">Lihat Toko</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-grid-2">
+    <div class="admin-card">
+      <h2>Pesanan Terbaru</h2>
+
+      {% for order in latest_orders %}
+        <a class="list-row" href="{{ url_for('admin_order_detail', order_id=order.id) }}">
+          <span>
+            #{{ order.id }} - {{ order.customer_name }}<br>
+            <small class="muted">Tanggal/Jam: {{ order.created_at }}</small>
+          </span>
+          <strong>{{ order.total|rupiah }}</strong>
+        </a>
+      {% else %}
+        <p class="muted">Belum ada pesanan.</p>
+      {% endfor %}
+    </div>
+
+    <div class="admin-card">
+      <h2>Stok Menipis</h2>
+
+      {% for product in low_stock_products %}
+        <div class="list-row">
+          <span>{{ product.name }}</span>
+          <strong>{{ product.stock }}</strong>
+        </div>
+      {% else %}
+        <p class="muted">Stok aman.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set title = "Login Admin - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="auth-section">
+  <form method="POST" class="auth-card">
+    <span class="badge">AKSES ADMIN</span>
+    <h1>Login Admin</h1>
+
+    <p>Masuk untuk mengelola produk, stok, dan pesanan.</p>
+
+    <label>Username</label>
+    <input type="text" name="username" required placeholder="login">
+
+    <label>Password</label>
+    <input type="password" name="password" required placeholder="admin123">
+
+    <button class="btn primary full" type="submit">Login</button>
+
+    <small>
+      Default: <strong>admin</strong> / <strong>admin123</strong>.
+      Ganti sebelum dipakai serius.
+    </small>
+  </form>
+</section>
+
+{% endblock %}

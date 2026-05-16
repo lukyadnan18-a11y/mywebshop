@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set title = "Edit User - LYWBU Computer" %}
+
+{% block content %}
+<section class="container admin-section narrow">
+  <div class="admin-heading">
+    <div>
+      <span class="badge">AKSES ADMIN</span>
+      <h1>Edit / Reset User</h1>
+      <p>Ubah data login user atau reset password user.</p>
+    </div>
+  </div>
+
+  <form method="POST" class="form-card">
+    {% if 'username' in columns %}
+      <label>Username</label>
+      <input type="text" name="username" value="{{ user.get('username', '') }}" placeholder="Username user">
+    {% endif %}
+
+    {% if 'name' in columns %}
+      <label>Nama Lengkap</label>
+      <input type="text" name="name" value="{{ user.get('name', '') }}" placeholder="Nama user">
+    {% endif %}
+
+    {% if 'email' in columns %}
+      <label>Email Login</label>
+      <input type="email" name="email" value="{{ user.get('email', '') }}" placeholder="email@example.com">
+    {% endif %}
+
+    {% if 'phone' in columns %}
+      <label>Nomor WhatsApp</label>
+      <input type="text" name="phone" value="{{ user.get('phone', '') }}" placeholder="08xxxxxxxxxx">
+    {% endif %}
+
+    {% if 'address' in columns %}
+      <label>Alamat</label>
+      <textarea name="address" placeholder="Alamat user">{{ user.get('address', '') }}</textarea>
+    {% endif %}
+
+    <label>Password Baru User <span class="muted">(opsional)</span></label>
+    <input type="password" name="new_password" minlength="6" placeholder="Isi hanya kalau ingin reset password">
+
+    <label>Konfirmasi Password Baru</label>
+    <input type="password" name="confirm_password" minlength="6" placeholder="Ulangi password baru">
+
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Simpan / Reset</button>
+      <a class="btn light" href="{{ url_for('admin_users') }}">Batal</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

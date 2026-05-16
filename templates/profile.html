@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set title = "Profil User - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section narrow">
+  <div class="admin-heading">
+    <div>
+      <span class="badge">AKSES USER</span>
+      <h1>Profil User</h1>
+      <p>Data akun dan riwayat pesanan kamu tersimpan di sini.</p>
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="form-card">
+    <h2>Data Akun</h2>
+
+    <div class="profile-photo-box">
+      {% if user.profile_image %}
+        <img class="profile-photo-preview" src="{{ url_for('static', filename=user.profile_image) }}" alt="Foto profil">
+      {% else %}
+        <div class="profile-photo-preview profile-photo-empty">{{ (user.name or 'U')[0]|upper }}</div>
+      {% endif %}
+      <div>
+        <label>Foto Profil</label>
+        <input type="file" name="profile_image_file" accept=".png,.jpg,.jpeg,.webp">
+        <p class="muted">Upload foto baru jika ingin mengganti foto profil.</p>
+      </div>
+    </div>
+
+    <label>Nama Lengkap</label>
+    <input type="text" name="name" required value="{{ user.name }}">
+
+    <label>Nomor Telepon / WhatsApp</label>
+    <input type="text" name="phone" required value="{{ user.phone }}">
+
+    <label>Alamat</label>
+    <textarea name="address" required>{{ user.address }}</textarea>
+
+    <label>Email</label>
+    <input type="email" name="email" required value="{{ user.email }}">
+
+    <label>Password Baru <span class="muted">(opsional)</span></label>
+    <input type="password" name="new_password" minlength="6" placeholder="Kosongkan kalau tidak ingin ganti password">
+
+    <label>Konfirmasi Password Baru</label>
+    <input type="password" name="confirm_password" minlength="6" placeholder="Ulangi password baru">
+
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Simpan Profil</button>
+      <a class="btn light" href="{{ url_for('index') }}">Kembali ke Toko</a>
+    </div>
+  </form>
+
+  <div class="admin-card">
+    <h2>Riwayat Pesanan</h2>
+
+    {% for order in orders %}
+      <a class="list-row" href="{{ url_for('order_success', order_id=order.id) }}">
+        <span>#{{ order.id }} - {{ order.created_at }} - {{ order.status }}</span>
+        <strong>{{ order.total|rupiah }}</strong>
+      </a>
+    {% else %}
+      <p class="muted">Belum ada pesanan dari akun ini.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

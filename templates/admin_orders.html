@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set title = "Riwayat Pesanan - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section">
+  <div class="admin-heading">
+    <div>
+      <h1>Riwayat Pesanan</h1>
+      <p>Semua pesanan yang masuk dari checkout website.</p>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Pembeli</th>
+          <th>WhatsApp</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Tanggal</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td>{{ order.phone }}</td>
+            <td>{{ order.total|rupiah }}</td>
+            <td><span class="status-pill">{{ order.status }}</span></td>
+            <td>{{ order.created_at }}</td>
+
+            <td>
+              <a class="btn small dark" href="{{ url_for('admin_order_detail', order_id=order.id) }}">
+                Detail
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">Belum ada pesanan.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

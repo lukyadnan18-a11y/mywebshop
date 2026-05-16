@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% set title = "LYWBU Computer - Toko PC & Aksesoris" %}
+
+{% block content %}
+
+{% set hero_image = site_settings.hero_image if site_settings else 'hero-header.png' %}
+<section class="hero" style="background-image: url('{% if hero_image.startswith('http') %}{{ hero_image }}{% else %}{{ url_for('static', filename=hero_image) }}{% endif %}');">
+  <div class="container hero-grid">
+    <div>
+      {% if site_settings.hero_title %}
+        <h1>{{ site_settings.hero_title }}</h1>
+      {% endif %}
+
+      {% if site_settings.hero_subtitle %}
+        <p>{{ site_settings.hero_subtitle }}</p>
+      {% endif %}
+
+      <div class="hero-actions">
+        {% if site_settings.hero_button_text %}
+          <a class="btn primary" href="{{ site_settings.shopee_url if site_settings.shopee_url else '#' }}" {% if site_settings.shopee_url %}target="_blank" rel="noopener"{% endif %}>
+            {{ site_settings.hero_button_text }}
+          </a>
+        {% endif %}
+
+        {% if not session.get("user_id") and not session.get("admin_id") %}
+          <a class="btn ghost" href="{{ url_for('register') }}">Daftar Akun</a>
+          <a class="btn ghost" href="{{ url_for('user_login') }}">Login</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if site_settings.hero_card_title %}
+      <div class="hero-card">
+        <h2>{{ site_settings.hero_card_title }}</h2>
+
+        {% if site_settings.hero_card_item_1 or site_settings.hero_card_item_2 or site_settings.hero_card_item_3 %}
+          <ul>
+            {% if site_settings.hero_card_item_1 %}<li>{{ site_settings.hero_card_item_1 }}</li>{% endif %}
+            {% if site_settings.hero_card_item_2 %}<li>{{ site_settings.hero_card_item_2 }}</li>{% endif %}
+            {% if site_settings.hero_card_item_3 %}<li>{{ site_settings.hero_card_item_3 }}</li>{% endif %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- WHATSAPP_CONSULT_START -->
+<section class="container whatsapp-consult-section">
+  <div class="whatsapp-consult-card">
+    <div class="whatsapp-consult-text">
+      <span class="badge">KONSULTASI RAKIT PC</span>
+      <h2>Bingung pilih spek PC?</h2>
+      <p>
+        Konsultasi dulu lewat WhatsApp. Admin bantu rekomendasi rakitan PC sesuai budget,
+        kebutuhan kerja, sekolah, editing, desain, atau gaming.
+      </p>
+    </div>
+
+    <a
+      class="btn primary whatsapp-consult-btn"
+      href="https://wa.me/6281234567890?text=Halo%20admin%20LYWBU%20Computer%2C%20saya%20ingin%20konsultasi%20rakit%20PC.%20Budget%20saya%20sekitar%20...%20dan%20kebutuhan%20saya%20untuk%20..."
+      target="_blank"
+      rel="noopener noreferrer">
+      Konsultasi via WhatsApp
+    </a>
+  </div>
+</section>
+
+<a
+  class="whatsapp-floating-btn"
+  href="https://wa.me/6281234567890?text=Halo%20admin%20LYWBU%20Computer%2C%20saya%20ingin%20konsultasi%20rakit%20PC.%20Budget%20saya%20sekitar%20...%20dan%20kebutuhan%20saya%20untuk%20..."
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Konsultasi Rakit PC via WhatsApp">
+  <span>💬</span>
+  <strong>WhatsApp</strong>
+</a>
+<!-- WHATSAPP_CONSULT_END -->
+
+<section class="container filter-box" id="produk">
+  <form method="GET" action="{{ url_for('index') }}" class="search-form">
+    <input
+      type="text"
+      name="q"
+      value="{{ keyword }}"
+      placeholder="Cari PC, mouse, keyboard, aksesoris..."
+    >
+
+    <select name="category">
+      <option value="">Semua Kategori</option>
+
+      {% for item in categories %}
+        <option value="{{ item.category }}" {% if selected_category == item.category %}selected{% endif %}>
+          {{ item.category }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <button class="btn dark" type="submit">Cari</button>
+    <a class="btn light" href="{{ url_for('index') }}">Reset</a>
+  </form>
+</section>
+
+<section class="container product-layout">
+  <div class="product-grid">
+    {% for product in products %}
+      <article class="product-card">
+        <div class="product-image product-detail-trigger"
+          role="button"
+          tabindex="0"
+          data-name="{{ product.name }}"
+          data-category="{{ product.category }}"
+          data-description="{{ product.description }}"
+          data-price="{{ product.price|rupiah }}"
+          data-stock="{{ product.stock }}"
+          data-gallery='{{ product_gallery(product)|tojson }}'>
+          {% if product.image %}
+            {% if product.image.startswith("http") %}
+              <img src="{{ product.image }}" alt="{{ product.name }}">
+            {% else %}
+              <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}">
+            {% endif %}
+          {% else %}
+            <div class="image-placeholder">No Image</div>
+          {% endif %}
+        </div>
+
+        <div class="product-body">
+          <span class="category">{{ product.category }}</span>
+
+          <h3>{{ product.name }}</h3>
+
+          <p>{{ product.description }}</p>
+
+          <div class="product-meta">
+            <strong>{{ product.price|rupiah }}</strong>
+
+            <span class="{% if product.stock <= 0 %}stock-empty{% elif product.stock <= 5 %}stock-low{% endif %}">
+              Stok: {{ product.stock }}
+            </span>
+          </div>
+
+          {% if product.stock > 0 %}
+            <div class="product-actions">
+              <button
+                class="btn primary full add-cart-btn"
+                type="button"
+                data-id="{{ product.id }}"
+                data-name="{{ product.name }}"
+                data-price="{{ product.price }}"
+                data-stock="{{ product.stock }}">
+                Checkout lewat Website
+              </button>
+
+              {% if product.shopee_link %}
+                <a class="btn light full" href="{{ product.shopee_link }}" target="_blank" rel="noopener">
+                  Pesan lewat Shopee
+                </a>
+              {% else %}
+                <button class="btn disabled full" type="button" disabled>Shopee belum tersedia</button>
+              {% endif %}
+            </div>
+          {% else %}
+            <button class="btn disabled full" disabled>Stok Habis</button>
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state">
+        <h2>Produk tidak ditemukan.</h2>
+        <p>Coba kata kunci atau kategori lain.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <aside class="checkout-panel">
+    <h2>Checkout User</h2>
+    <p class="muted">
+      {% if session.get("user_id") %}
+        Data pembeli otomatis mengikuti akun kamu. Kamu tetap bisa mengubahnya sebelum checkout.
+      {% else %}
+        Bisa checkout tanpa login, tapi kalau login pesanan akan tersimpan di riwayat akun.
+      {% endif %}
+    </p>
+
+    <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm">
+      <div id="cartItems" class="cart-items">
+        <p class="muted">Belum ada produk dipilih.</p>
+      </div>
+
+      <div class="checkout-total">
+        <span>Total</span>
+        <strong id="cartTotal">Rp0</strong>
+      </div>
+
+      <label>Nama Pembeli</label>
+      <input type="text" name="customer_name" required placeholder="Nama lengkap" value="{{ current_user.name if current_user else '' }}">
+
+      <label>Nomor WhatsApp</label>
+      <input type="text" name="phone" required placeholder="08xxxxxxxxxx" value="{{ current_user.phone if current_user else '' }}">
+
+      <label>Alamat</label>
+      <textarea name="address" required placeholder="Alamat lengkap">{{ current_user.address if current_user else '' }}</textarea>
+
+      <label>Catatan</label>
+      <textarea name="note" placeholder="Catatan tambahan, opsional"></textarea>
+
+      <button class="btn primary full" type="submit">Buat Pesanan</button>
+    </form>
+  </aside>
+</section>
+
+
+
+<div class="product-detail-modal" id="productDetailModal" aria-hidden="true">
+  <div class="product-detail-backdrop" data-close-product-modal></div>
+  <div class="product-detail-dialog" role="dialog" aria-modal="true" aria-label="Detail produk">
+    <button class="product-detail-close" type="button" data-close-product-modal>×</button>
+
+    <div class="product-detail-gallery">
+      <button class="product-detail-nav prev" type="button" id="productDetailPrev">‹</button>
+      <img id="productDetailImage" src="" alt="Foto produk">
+      <button class="product-detail-nav next" type="button" id="productDetailNext">›</button>
+      <div class="product-detail-counter" id="productDetailCounter">1 / 1</div>
+    </div>
+
+    <div class="product-detail-info">
+      <span class="category" id="productDetailCategory"></span>
+      <h2 id="productDetailName"></h2>
+      <p id="productDetailDescription"></p>
+      <div class="product-detail-meta">
+        <strong id="productDetailPrice"></strong>
+        <span id="productDetailStock"></span>
+      </div>
+      <p class="muted">Geser foto dengan tombol kanan/kiri untuk melihat gallery produk.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

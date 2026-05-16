@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set title = "Pesanan Berhasil - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container success-page">
+  <div class="success-card">
+    <h1>Pesanan Berhasil Dibuat ✅</h1>
+
+    <p>Nomor pesanan kamu: <strong>#{{ order.id }}</strong></p>
+    <p>Status: <strong>{{ order.status }}</strong></p>
+
+    <div class="order-box">
+      <h2>Data Pembeli</h2>
+
+      <p><strong>Nama:</strong> {{ order.customer_name }}</p>
+      <p><strong>WhatsApp:</strong> {{ order.phone }}</p>
+      <p><strong>Alamat:</strong> {{ order.address }}</p>
+
+      {% if order.note %}
+        <p><strong>Catatan:</strong> {{ order.note }}</p>
+      {% endif %}
+    </div>
+
+    <div class="order-box">
+      <h2>Produk Dipesan</h2>
+
+      {% for item in items %}
+        <div class="order-item">
+          <span>{{ item.product_name }} x{{ item.qty }}</span>
+          <strong>{{ item.subtotal|rupiah }}</strong>
+        </div>
+      {% endfor %}
+
+      <div class="order-total">
+        <span>Total</span>
+        <strong>{{ order.total|rupiah }}</strong>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn primary" href="{{ url_for('index') }}">Kembali ke Toko</a>
+      {% if session.get("user_id") %}
+        <a class="btn light" href="{{ url_for('profile') }}">Lihat Riwayat Akun</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

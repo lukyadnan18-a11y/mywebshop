@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set title = "Detail Pesanan - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section narrow">
+  <div class="admin-heading">
+    <div>
+      <h1>Detail Pesanan #{{ order.id }}</h1>
+      <p>Dibuat pada {{ order.created_at }}</p>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <h2>Data Pembeli</h2>
+
+    <p><strong>Nama:</strong> {{ order.customer_name }}</p>
+    <p><strong>WhatsApp:</strong> {{ order.phone }}</p>
+    <p><strong>Alamat:</strong> {{ order.address }}</p>
+
+    {% if order.note %}
+      <p><strong>Catatan:</strong> {{ order.note }}</p>
+    {% endif %}
+  </div>
+
+  <div class="admin-card">
+    <h2>Produk</h2>
+
+    {% for item in items %}
+      <div class="list-row">
+        <span>{{ item.product_name }} x{{ item.qty }}</span>
+        <strong>{{ item.subtotal|rupiah }}</strong>
+      </div>
+    {% endfor %}
+
+    <div class="order-total">
+      <span>Total</span>
+      <strong>{{ order.total|rupiah }}</strong>
+    </div>
+  </div>
+
+  <form method="POST" class="form-card">
+    <label>Status Pesanan</label>
+
+    <select name="status">
+      {% for status in statuses %}
+        <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>
+          {{ status }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Update Status</button>
+      <a class="btn light" href="{{ url_for('admin_orders') }}">Kembali</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

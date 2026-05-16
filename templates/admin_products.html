@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% set title = "Kelola Produk - LYWBU Computer" %}
+
+{% block content %}
+
+<section class="container admin-section">
+  <div class="admin-heading">
+    <div>
+      <h1>Kelola Produk</h1>
+      <p>Tambah, edit, hapus produk, dan atur stok.</p>
+    </div>
+
+    <a class="btn primary" href="{{ url_for('admin_product_add') }}">+ Tambah Produk</a>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Gambar</th>
+          <th>Produk</th>
+          <th>Kategori</th>
+          <th>Harga</th>
+          <th>Stok</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td>
+              {% if product.image %}
+                {% if product.image.startswith("http") %}
+                  <img class="table-img" src="{{ product.image }}" alt="{{ product.name }}">
+                {% else %}
+                  <img class="table-img" src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}">
+                {% endif %}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+
+            <td>{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td>{{ product.price|rupiah }}</td>
+            <td>{{ product.stock }}</td>
+            <td>{{ "Aktif" if product.is_active else "Nonaktif" }}</td>
+
+            <td>
+              <div class="action-group">
+                <a class="btn small dark" href="{{ url_for('admin_product_edit', product_id=product.id) }}">
+                  Edit
+                </a>
+
+                <form
+                  method="POST"
+                  action="{{ url_for('admin_product_delete', product_id=product.id) }}"
+                  onsubmit="return confirm('Yakin hapus produk ini?')">
+                  <button class="btn small danger" type="submit">Hapus</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">Belum ada produk.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
